@@ -1,0 +1,7 @@
+.tools/
+dist/
+/shelflatch
+*.db
+*.db.importing
+!testdata/*.db
+.DS_Store

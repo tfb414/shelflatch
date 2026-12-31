@@ -1,0 +1,15 @@
+# Where Shelflatch refuses on purpose what File Browser v2.63.23 allows.
+#
+# operation|user|path|reason
+#
+# A path that starts with "@" is a situation. scripts/parity works out from the
+# disk and the rules whether it applies, separately from the code under test.
+
+*|*|@leads-to-denied|The real place is off limits for this user; the original looks only at the address asked for, so a link or another spelling gets around the rule.
+*|*|@missing-parent|The folder to put it in does not exist. The original creates folders along the way, without checking the rules for them.
+move-over|*|@folder-over-file|A folder never replaces a file. The original deletes the file.
+*-over|*|@onto-itself|Copying or moving something onto itself is refused.
+replace|*|@upload-over-folder|Uploading a file over a folder is refused. The original deletes the folder.
+replace|*|@dangling-link|Nothing is written through a link that leads nowhere.
+*|*|@inside-itself|A folder cannot be put inside itself. The original notices this only when both addresses are spelled alike.
+*|*|@holds-denied|The folder holds something that is off limits. The original misses this when the folder is spelled differently.

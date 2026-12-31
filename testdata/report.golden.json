@@ -1,0 +1,216 @@
+{
+  "users": [
+    {
+      "name": "admin",
+      "scope": "/",
+      "permissions": [
+        "admin",
+        "create",
+        "rename",
+        "modify",
+        "delete",
+        "share",
+        "download"
+      ],
+      "rules": [],
+      "hideDotfiles": false,
+      "lockPassword": false,
+      "links": 5,
+      "disabled": false,
+      "notes": []
+    },
+    {
+      "name": "reader",
+      "scope": "/team",
+      "permissions": [
+        "download"
+      ],
+      "rules": [],
+      "hideDotfiles": false,
+      "lockPassword": false,
+      "links": 0,
+      "disabled": false,
+      "notes": []
+    },
+    {
+      "name": "ruled",
+      "scope": "/",
+      "permissions": [
+        "create",
+        "rename",
+        "modify",
+        "delete",
+        "share",
+        "download"
+      ],
+      "rules": [
+        "deny /private",
+        "allow /private/open",
+        "deny /docs/private",
+        "deny /mixed"
+      ],
+      "hideDotfiles": false,
+      "lockPassword": false,
+      "links": 1,
+      "disabled": false,
+      "notes": []
+    },
+    {
+      "name": "regex",
+      "scope": "/",
+      "permissions": [
+        "create",
+        "rename",
+        "modify",
+        "delete",
+        "share",
+        "download"
+      ],
+      "rules": [
+        "deny regex \\.key$",
+        "deny regex ^/docs/[^/]*/deep"
+      ],
+      "hideDotfiles": false,
+      "lockPassword": false,
+      "links": 1,
+      "disabled": false,
+      "notes": []
+    },
+    {
+      "name": "writer",
+      "scope": "/team",
+      "permissions": [
+        "create",
+        "rename",
+        "modify",
+        "delete",
+        "download"
+      ],
+      "rules": [
+        "deny /closed"
+      ],
+      "hideDotfiles": false,
+      "lockPassword": false,
+      "links": 0,
+      "disabled": false,
+      "notes": []
+    },
+    {
+      "name": "adder",
+      "scope": "/",
+      "permissions": [
+        "create",
+        "download"
+      ],
+      "rules": [],
+      "hideDotfiles": false,
+      "lockPassword": false,
+      "links": 0,
+      "disabled": false,
+      "notes": []
+    },
+    {
+      "name": "nothing",
+      "scope": "/",
+      "permissions": [],
+      "rules": [],
+      "hideDotfiles": false,
+      "lockPassword": false,
+      "links": 0,
+      "disabled": false,
+      "notes": []
+    },
+    {
+      "name": "dots",
+      "scope": "/team",
+      "permissions": [
+        "create",
+        "rename",
+        "modify",
+        "delete",
+        "share",
+        "download"
+      ],
+      "rules": [],
+      "hideDotfiles": true,
+      "lockPassword": true,
+      "links": 1,
+      "disabled": false,
+      "notes": []
+    },
+    {
+      "name": "allowlist",
+      "scope": "/",
+      "permissions": [
+        "create",
+        "rename",
+        "modify",
+        "delete",
+        "share",
+        "download"
+      ],
+      "rules": [
+        "deny /",
+        "allow /docs",
+        "deny /docs/keys/"
+      ],
+      "hideDotfiles": false,
+      "lockPassword": false,
+      "links": 0,
+      "disabled": false,
+      "notes": []
+    },
+    {
+      "name": "unshared",
+      "scope": "/",
+      "permissions": [
+        "create",
+        "rename",
+        "modify",
+        "delete",
+        "download"
+      ],
+      "rules": [],
+      "hideDotfiles": false,
+      "lockPassword": false,
+      "links": 0,
+      "disabled": false,
+      "notes": []
+    },
+    {
+      "name": "deep",
+      "scope": "/docs",
+      "permissions": [
+        "create",
+        "rename",
+        "modify",
+        "share",
+        "download"
+      ],
+      "rules": [],
+      "hideDotfiles": false,
+      "lockPassword": false,
+      "links": 2,
+      "disabled": false,
+      "notes": []
+    }
+  ],
+  "globalRules": [
+    "deny /global-secret"
+  ],
+  "links": {
+    "working": 10,
+    "withPassword": 2,
+    "expired": 1,
+    "blocked": 1,
+    "dead": 0
+  },
+  "login": "password",
+  "decisions": [],
+  "notCarriedOver": [
+    {
+      "what": "Password bypass in share links",
+      "detail": "2 password-protected links also had a direct address with a built-in token. That address no longer skips the password. The normal link and its password still work."
+    }
+  ]
+}
