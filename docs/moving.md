@@ -20,16 +20,18 @@ private: it holds names and folders.
 
 | You want | Consider |
 |---|---|
-| The same users, limits and share links, and little else | Shelflatch |
+| The same users, limits and share links, and little else | The Shelflatch server, when it is released |
 | Search, thumbnails, single sign-on, or more than one source | [FileBrowser Quantum](https://github.com/gtsteffaniak/filebrowser), which is active and has many more functions |
 | To stay for now | Keep File Browser off the internet, behind a VPN |
 
-Shelflatch is young. An AI coding agent wrote it, and no independent person has reviewed its security yet. Read
-[SECURITY.md](../SECURITY.md) before you trust it with files that matter.
+The Shelflatch server is **not released yet**. An AI coding agent wrote it, and no independent person has reviewed its
+security. Do not use it for files that matter until then. The check in step 1 is separate and only reads.
 
 Whichever you choose, log in as one limited user after the move, and try to open a folder that this user must not see.
 
-## 3. Move to Shelflatch
+## 3. Move to the Shelflatch server
+
+For now this is for testing, on a copy of your files.
 
 1. Keep a backup of `filebrowser.db`. Shelflatch reads it and does not change it.
 2. Try the import. Nothing is written:

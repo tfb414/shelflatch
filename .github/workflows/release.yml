@@ -7,8 +7,12 @@ on:
       version:
         description: Version, such as v0.1.0
         required: true
+      server:
+        description: Also release the server. Only after a person has reviewed its security.
+        type: boolean
+        default: false
       image:
-        description: Also publish the container image to ghcr.io. This is public at once.
+        description: With the server, also publish the container image to ghcr.io. This is public at once.
         type: boolean
         default: false
 permissions:
@@ -31,15 +35,20 @@ jobs:
       - run: go vet ./... && go test -race -p 2 ./...
       - run: go run golang.org/x/vuln/cmd/govulncheck@v1.11.0 ./...
       - run: IDLE=5 sh scripts/accept.sh
-      - run: sh scripts/build.sh "$VERSION"
+      - run: sh scripts/build.sh "$VERSION" ${{ inputs.server && 'all' || 'check' }}
+      - run: sh scripts/try-check.sh
+      # GitHub offers this only for public repositories.
       - uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
+        if: ${{ !github.event.repository.private }}
         with: { subject-path: dist/release/*.tar.gz }
-      - run: gh release create "$VERSION" --draft --target "$GITHUB_SHA" --title "Shelflatch $VERSION" --generate-notes dist/release/*
+      - run: gh release create "$VERSION" --draft --target "$GITHUB_SHA" --title "$TITLE $VERSION" --notes-file "$NOTES" dist/release/*
         env:
           GH_TOKEN: ${{ github.token }}
+          TITLE: ${{ inputs.server && 'Shelflatch' || 'shelflatch-check' }}
+          NOTES: ${{ inputs.server && 'docs/release-server.md' || 'docs/release-check.md' }}
   image:
     needs: release
-    if: inputs.image
+    if: inputs.image && inputs.server
     runs-on: ubuntu-latest
     permissions:
       contents: read
