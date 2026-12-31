@@ -16,8 +16,8 @@ permissions, the rules and the share links. Use it before you move to any other 
 | Mac with Apple Silicon | `shelflatch-check-darwin-arm64.tar.gz` |
 | Mac with Intel | `shelflatch-check-darwin-amd64.tar.gz` |
 
-**Tested:** databases from File Browser v2.12.0 and v2.63.23, on Linux (Intel) and Mac (Apple Silicon). The ARM Linux and
-Intel Mac files are built but have not been run.
+**Tested:** databases from File Browser v2.12.0 and v2.63.23, on Linux (Intel) and Mac (Apple Silicon). The
+Intel Mac file was run on Apple Silicon only. The ARM Linux files are built but have not been run.
 
 This release holds only the check. The Shelflatch server is in the same repository, but it is not released: no
 independent person has reviewed its security yet.
