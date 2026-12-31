@@ -5,8 +5,7 @@ agent then tried to break it.
 
 ## Reporting a problem
 
-Once the repository is public: use "Report a vulnerability" on its Security page. Please do not open a
-public issue.
+Use "Report a vulnerability" on the Security page of the repository. Please do not open a public issue.
 
 ## Design
 
