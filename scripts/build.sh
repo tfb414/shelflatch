@@ -12,6 +12,13 @@ for t in linux/amd64 linux/arm64 linux/arm darwin/arm64 darwin/amd64; do
   cp LICENSE NOTICE.md README.md "$OUT/$n/"
   tar -C "$OUT" -czf "$OUT/$n.tar.gz" "$n"
   rm -r "${OUT:?}/$n"
+  # The read-only check, on its own, for people who do not want the server.
+  c=shelflatch-check-$(echo $t | tr / -)
+  mkdir "$OUT/$c"
+  GOOS=${t%/*} GOARCH=${t#*/} GOARM=7 CGO_ENABLED=0 go build -p 2 -trimpath -ldflags "-s -w -X main.version=$V" -o "$OUT/$c/shelflatch-check" ./cmd/shelflatch-check
+  cp LICENSE NOTICE.md docs/check.md "$OUT/$c/"
+  tar -C "$OUT" -czf "$OUT/$c.tar.gz" "$c"
+  rm -r "${OUT:?}/$c"
 done
 # Windows compiles, but is not offered until someone has tested it there.
 GOOS=windows GOARCH=amd64 CGO_ENABLED=0 go build -p 2 -o /dev/null ./cmd/shelflatch

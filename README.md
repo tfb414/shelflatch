@@ -68,21 +68,27 @@ What changes:
   symbolic link or, on a disk that ignores case, another spelling. The full list is in
   [`testdata/stricter.txt`](testdata/stricter.txt).
 
+### Look before you move
+
+`shelflatch-check` lists who may see what in an old database. It is a separate small program that only reads:
+`go run ./cmd/shelflatch-check filebrowser.db`. See [docs/check.md](docs/check.md).
+
 ### How this was checked
 
 `scripts/parity.sh` runs the real File Browser v2.63.23 and Shelflatch side by side on the same files
 and a made-up database, tries every action as each of 11 users, and compares the answers and the files
 on disk. Last full run, on macOS: 23,005 checks. Shelflatch allowed nothing that the original refused.
 It refused 3,204 things that the original allowed, all for the listed reasons. This shows that the two
-agree on that test set. It does not prove that there are no security bugs: a later review by hand found
-one that this test could not see, a config file that a user could upload into the served folder.
+agree on that test set. It does not prove that there are no security bugs. Two were found later that this
+test could not see: a config file that a user could upload into the served folder, and a race in which a zip
+could include a folder that is off limits. Both are fixed and have their own tests.
 
 Databases made by File Browser v2.12.0, v2.16.0, v2.22.1, v2.31.2, v2.42.1 and v2.52.0 were also taken
 over: two users, a folder limit, a rule and two links each. The passwords, limits and links worked.
 
 ### Docker
 
-The `Dockerfile` is written but **has never been built or run**. The plan: the image uses
+There is no published image yet: build it with `docker build -t shelflatch .`. The image uses
 the same folders, port and user as the original, so a compose file needs a new image line. If your
 compose file mounts only the single file `/database.db`, it needs one more line so that Shelflatch's own
 data is kept. Without it, Shelflatch refuses to start and prints the line to add.
@@ -114,14 +120,17 @@ travel in plain text. Forgot the admin password? Stop the server and run
 go test -race ./...        # tests
 sh scripts/accept.sh       # the whole trip with curl, with a 200 MB upload and a memory check
 sh scripts/parity.sh       # side by side with the original; needs its v2.63.23 program
+sh scripts/docker.sh       # builds the image and takes over an old database with it; needs Docker
 sh scripts/ui.sh           # the interface in Chrome; see the top of scripts/ui.mjs
 ```
 
 Measured on an Apple Silicon Mac: the program is 8.1 MB, and used between 16 and 21 MB of memory after a
 200 MB upload.
 
-**Not tested:** the Docker image, running on Linux or Windows (it compiles for both), a real nginx, Caddy or
-Traefik, Safari and Firefox, and databases from before File Browser v2.12.0.
+Every push is tested on Linux and macOS. The Docker image is built and run on Linux with an Intel processor; for
+ARM it is only built.
+
+**Not tested:** Windows (it compiles), the side-by-side comparison on Linux, a real nginx, Caddy or Traefik, Safari and Firefox, and databases from before File Browser v2.12.0.
 
 Apache-2.0. See [NOTICE.md](NOTICE.md) for third-party code and [SECURITY.md](SECURITY.md) for the
 security design. Shelflatch is not affiliated with the File Browser project.
