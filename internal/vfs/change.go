@@ -440,6 +440,21 @@ func (f *FS) again(c target, follow bool) (target, error) {
 	return now, nil
 }
 
+// still checks that a resolved folder is where it was, and that no part of the
+// way there became a link. Otherwise the items below it would be judged by the
+// old path but read from the new place. The caller holds mu until it has the
+// info of the item it wants; openTarget then insists on exactly that file.
+func (f *FS) still(t target) error {
+	now, err := f.resolve(t.can, false)
+	if err != nil {
+		return err
+	}
+	if now.info == nil || now.can != t.can || !os.SameFile(now.info, t.info) {
+		return ErrChanged
+	}
+	return nil
+}
+
 type ctxReader struct {
 	ctx context.Context
 	r   io.Reader
@@ -788,12 +803,22 @@ func (f *FS) zipItem(ctx context.Context, z *zip.Writer, t target, name string, 
 			return err
 		}
 	}
-	names, err := f.names(t)
+	mu.RLock()
+	var names []string
+	err := f.still(t)
+	if err == nil {
+		names, err = f.names(t)
+	}
+	mu.RUnlock()
 	if err != nil {
 		return fail()
 	}
 	for _, n := range names {
 		mu.RLock()
+		if err := f.still(t); err != nil {
+			mu.RUnlock()
+			return fail() // what is there now was never approved
+		}
 		// The name comes from the folder itself, so only links need resolving.
 		c, err := f.child(t, n)
 		if err == nil && c.info.Mode()&fs.ModeSymlink != 0 {

@@ -700,3 +700,64 @@ func TestZipManyFilesWithRules(t *testing.T) {
 		t.Errorf("%d allocations for each file", n)
 	}
 }
+
+// swapAt replaces a folder on disk when it is asked for the nth time.
+type swapAt struct {
+	context.Context
+	n    int
+	swap func()
+}
+
+func (c *swapAt) Err() error {
+	if c.n--; c.n == 0 {
+		c.swap()
+	}
+	return nil
+}
+
+// The folder being zipped becomes a link to a denied one, at every step.
+func TestZipFolderSwapped(t *testing.T) {
+	for _, via := range []string{"/real", "/up/real"} {
+		for _, what := range []string{"the folder", "the folder above"} {
+			for n := range 5 {
+				t.Run(fmt.Sprintf("%s, %s, step %d", via, what, n), func(t *testing.T) {
+					root := tree(t, "u/up/real/a=ok", "u/up/real/b=ok", "u/denied/a=SECRET", "u/denied/b=SECRET", "u/denied/hush=SECRET",
+						"u/other/real/a=SECRET", "u/other/real/b=SECRET", "u/other/real/hush=SECRET")
+					add(t, root, "u/real -> up/real")
+					f := open(t, root, "/u", full, deny("/denied"), deny("/other"))
+					u := filepath.Join(root, "u")
+					swap := func() {
+						at, to := "up/real", "../denied"
+						if what == "the folder above" {
+							at, to = "up", "other"
+						}
+						if err := os.Rename(filepath.Join(u, at), filepath.Join(u, "was")); err != nil {
+							t.Fatal(err)
+						}
+						if err := os.Symlink(to, filepath.Join(u, at)); err != nil {
+							t.Fatal(err)
+						}
+					}
+					top, err := f.find(access.Read, via, true)
+					if err != nil {
+						t.Fatal(err)
+					}
+					if n == 0 {
+						swap()
+					}
+					var buf bytes.Buffer
+					var failed []string
+					z := zip.NewWriter(&buf)
+					f.zipItem(&swapAt{context.Background(), n, swap}, z, top, "real", nil, &failed)
+					z.Close()
+					if bytes.Contains(buf.Bytes(), []byte("SECRET")) {
+						t.Error("zipped the secret")
+					}
+					if s := buf.String() + strings.Join(failed, " "); strings.Contains(s, "hush") {
+						t.Error("gave away a name")
+					}
+				})
+			}
+		}
+	}
+}
