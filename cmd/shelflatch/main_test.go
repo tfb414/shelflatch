@@ -127,7 +127,12 @@ func TestReportGolden(t *testing.T) {
 		t.Fatal(err)
 	}
 	dir := t.TempDir()
-	c := command(dir, "import", "--from", old, "--dry-run", "--json")
+	// A folder of our own: the report must not depend on whether this computer has /srv.
+	files := t.TempDir()
+	for _, d := range []string{"team", "docs"} {
+		os.Mkdir(filepath.Join(files, d), 0o755)
+	}
+	c := command(dir, "import", "--from", old, "--dry-run", "--json", "-r", files)
 	got, err := c.Output()
 	if err != nil {
 		t.Fatal(err)
