@@ -71,7 +71,8 @@ What changes:
 ### Look before you move
 
 `shelflatch-check` lists who may see what in an old database. It is a separate small program that only reads:
-`go run ./cmd/shelflatch-check filebrowser.db`. See [docs/check.md](docs/check.md).
+`go run ./cmd/shelflatch-check filebrowser.db`. See [docs/check.md](docs/check.md),
+and [Moving from File Browser](docs/moving.md) for the whole move.
 
 ### How this was checked
 
