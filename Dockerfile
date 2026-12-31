@@ -1,4 +1,3 @@
-# NOT TESTED: this file has never been built.
 FROM --platform=$BUILDPLATFORM golang:1.26.12-alpine AS build
 WORKDIR /src
 COPY go.mod go.sum ./

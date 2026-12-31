@@ -1,0 +1,46 @@
+name: I ran the check
+description: Tell us what shelflatch-check found, with the names left out
+title: "Check: "
+labels: [check-report]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        **This page is public.** Paste only the output of `shelflatch-check --hide-names`. The normal output holds
+        user names and folders. Never attach your database: it holds password hashes and share links.
+  - type: textarea
+    id: output
+    attributes:
+      label: Output of shelflatch-check --hide-names
+      render: text
+    validations:
+      required: true
+  - type: dropdown
+    id: right
+    attributes:
+      label: Did it match what you expected?
+      options: ["Yes", "No, something was wrong or missing", "I am not sure"]
+    validations:
+      required: true
+  - type: textarea
+    id: wrong
+    attributes:
+      label: What was wrong or missing?
+      description: Use made-up names.
+  - type: dropdown
+    id: next
+    attributes:
+      label: What do you plan to do?
+      options: [Stay on File Browser, Move to Shelflatch, Move to another program, Not decided]
+  - type: input
+    id: system
+    attributes:
+      label: File Browser version and system
+      placeholder: v2.63.23, Docker on Debian
+  - type: checkboxes
+    id: safe
+    attributes:
+      label: Before you send
+      options:
+        - label: I used --hide-names, and I see no names, folders or links above.
+          required: true
