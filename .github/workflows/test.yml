@@ -26,6 +26,7 @@ jobs:
       - run: go test ./internal/importer -run '^$' -fuzz FuzzImport -fuzztime 30s
       - run: IDLE=5 sh scripts/accept.sh
       - run: sh scripts/build.sh dev
+      - run: sh scripts/try-check.sh
   image:
     runs-on: ubuntu-latest
     steps:

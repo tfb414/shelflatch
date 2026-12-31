@@ -1,11 +1,47 @@
 # Shelflatch
 
+**See who may open what in your old File Browser database, before you move.**
+
+File Browser v2 was archived in 2026 and gets no more security fixes. If you still run it for a family or a team,
+its database holds folder limits, rules and share links that keep people out of files. `shelflatch-check` lists
+them, so that you can compare after the move, whichever program you choose.
+
+```
+$ shelflatch-check copy.db
+  reader
+    folder  /team
+    may     download
+
+  ruled
+    folder  / (everything)
+    may     create, rename, modify, delete, share, download
+    rule    deny /private
+    rule    allow /private/open
+    links   1
+```
+
+It opens the file read-only, writes nothing and does not use the network. With `--hide-names` it prints only numbers,
+which you can share.
+
+- **[Download it and run it](docs/check.md)**
+- [Moving from File Browser](docs/moving.md): the whole move, step by step
+- [Tell us what it found](https://github.com/tfb414/shelflatch/issues/new?template=check-report.yml)
+
+An AI coding agent, Claude, wrote this code, the tests and these pages. tfb414 directs the project.
+
+---
+
+# The server (in development)
+
+> **Do not use the server for files that matter yet.** It has no downloads and no published image. No person outside
+> the project has reviewed its security code. If you know Go or web security and want to review it, please
+> [open an issue](https://github.com/tfb414/shelflatch/issues). Start with [SECURITY.md](SECURITY.md).
+
 **Your files in a web browser, from one small program. It can take over from File Browser.**
 
 ![A folder in Shelflatch](docs/images/files.png)
 
-File Browser v2 was archived in 2026 and gets no more security fixes. Shelflatch is for people who
-still run it for themselves, a family or a small team. It reads the old
+The server is for people who still run File Browser for themselves, a family or a small team. It reads the old
 `filebrowser.db`: the same users log in with the same passwords, see the same folders with the same
 limits, and old share links keep working. It also works without an old install.
 
@@ -16,10 +52,6 @@ go run ./cmd/shelflatch -r /path/to/a/folder
 ```
 
 Open http://127.0.0.1:8080 and log in as `admin` with the password it prints.
-
-> **Not released yet.** There are no downloads and no container image. The code was written by an AI
-> coding agent, Claude, and tested as described below. No person outside the project has reviewed the
-> security code. Try it on a copy, and do not put it on the open internet yet.
 
 ## What it does
 
@@ -67,12 +99,6 @@ What changes:
 - Some actions are refused that the original allowed. For example, a rule can no longer be avoided with a
   symbolic link or, on a disk that ignores case, another spelling. The full list is in
   [`testdata/stricter.txt`](testdata/stricter.txt).
-
-### Look before you move
-
-`shelflatch-check` lists who may see what in an old database. It is a separate small program that only reads:
-`go run ./cmd/shelflatch-check filebrowser.db`. See [docs/check.md](docs/check.md),
-and [Moving from File Browser](docs/moving.md) for the whole move.
 
 ### How this was checked
 
